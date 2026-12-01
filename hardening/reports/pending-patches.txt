@@ -1,0 +1,108 @@
+Pending patches report — 2026-12-01T15:02:51Z
+Host: localhost
+
+=== All upgradable packages (apt-get --just-print upgrade) ===
+libpam0g [1.5.2-6+deb12u2] (1.5.2-6+deb12u3
+libpam-modules-bin [1.5.2-6+deb12u2] (1.5.2-6+deb12u3
+libpam-modules [1.5.2-6+deb12u2] (1.5.2-6+deb12u3
+libpam-runtime [1.5.2-6+deb12u2] (1.5.2-6+deb12u3
+libzstd1 [1.5.4+dfsg2-5] (1.5.4+dfsg2-5+deb12u1
+zlib1g [1:1.2.13.dfsg-1] (1:1.2.13.dfsg-1+deb12u1
+
+=== Security-pocket patches unattended-upgrades would apply ===
+Checking if system is running on battery is skipped. Please install powermgmt-base package to check power status and skip installing updates when the system is running on battery.
+Starting unattended upgrades script
+Allowed origins are: origin=Debian,codename=bookworm,label=Debian, origin=Debian,codename=bookworm,label=Debian-Security, origin=Debian,codename=bookworm-security,label=Debian-Security, origin=Debian,codename=bookworm-security,label=Debian-Security
+Initial blacklist: 
+Initial whitelist (not strict): 
+Marking not allowed <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1> with -32768 pin
+Applying pinning: PkgFilePin(id=1, priority=-32768)
+Applying pin -32768 to package_file: <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1>
+Using (^linux-.*-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^kfreebsd-.*-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^gnumach-.*-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^.*-modules-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^.*-kernel-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^linux-.*-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^kfreebsd-.*-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^gnumach-.*-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^.*-modules-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$|^.*-kernel-[1-9][0-9]*\.[0-9]+\.[0-9]+-[0-9]+(-.+)?$) regexp to find kernel packages
+Using (^linux-.*-7\.2\.11\-arch1\-1$|^kfreebsd-.*-7\.2\.11\-arch1\-1$|^gnumach-.*-7\.2\.11\-arch1\-1$|^.*-modules-7\.2\.11\-arch1\-1$|^.*-kernel-7\.2\.11\-arch1\-1$|^linux-.*-7\.2\.11\-arch1\-1$|^kfreebsd-.*-7\.2\.11\-arch1\-1$|^gnumach-.*-7\.2\.11\-arch1\-1$|^.*-modules-7\.2\.11\-arch1\-1$|^.*-kernel-7\.2\.11\-arch1\-1$) regexp to find running kernel packages
+Checking: libpam-modules ([<Origin component:'main' archive:'oldstable-security' origin:'Debian' label:'Debian-Security' site:'deb.debian.org' isTrusted:True>])
+Checking: libpam-modules-bin ([<Origin component:'main' archive:'oldstable-security' origin:'Debian' label:'Debian-Security' site:'deb.debian.org' isTrusted:True>])
+Checking: libpam-runtime ([<Origin component:'main' archive:'oldstable-security' origin:'Debian' label:'Debian-Security' site:'deb.debian.org' isTrusted:True>])
+Checking: libpam0g ([<Origin component:'main' archive:'oldstable-security' origin:'Debian' label:'Debian-Security' site:'deb.debian.org' isTrusted:True>])
+Checking: libzstd1 ([<Origin component:'main' archive:'oldstable-security' origin:'Debian' label:'Debian-Security' site:'deb.debian.org' isTrusted:True>])
+Checking: zlib1g ([<Origin component:'main' archive:'oldstable-security' origin:'Debian' label:'Debian-Security' site:'deb.debian.org' isTrusted:True>])
+pkgs that look like they should be upgraded: libpam-modules
+libpam-modules-bin
+libpam-runtime
+libpam0g
+libzstd1
+zlib1g
+Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 libpam0g amd64 1.5.2-6+deb12u3 [92.4 kB]
+Get:2 http://deb.debian.org/debian-security bookworm-security/main amd64 libpam-modules-bin amd64 1.5.2-6+deb12u3 [76.0 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security/main amd64 libpam-modules amd64 1.5.2-6+deb12u3 [293 kB]
+Get:4 http://deb.debian.org/debian-security bookworm-security/main amd64 libpam-runtime all 1.5.2-6+deb12u3 [161 kB]
+Get:5 http://deb.debian.org/debian-security bookworm-security/main amd64 libzstd1 amd64 1.5.4+dfsg2-5+deb12u1 [290 kB]
+Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 zlib1g amd64 1:1.2.13.dfsg-1+deb12u1 [86.9 kB]
+Fetched 1000 kB in 0s (0 B/s)                                                   
+fetch.run() result: 0
+<apt_pkg.AcquireItem object:Status: 2 Complete: 1 Local: 0 IsTrusted: 1 FileSize: 92412 DestFile:'/var/cache/apt/archives/libpam0g_1.5.2-6+deb12u3_amd64.deb' DescURI: 'http://deb.debian.org/debian-security/pool/updates/main/p/pam/libpam0g_1.5.2-6%2bdeb12u3_amd64.deb' ID:1 ErrorText: ''>
+check_conffile_prompt(/var/cache/apt/archives/libpam0g_1.5.2-6+deb12u3_amd64.deb)
+found pkg: libpam0g
+No conffiles in deb /var/cache/apt/archives/libpam0g_1.5.2-6+deb12u3_amd64.deb (There is no member named 'conffiles')
+<apt_pkg.AcquireItem object:Status: 2 Complete: 1 Local: 0 IsTrusted: 1 FileSize: 76004 DestFile:'/var/cache/apt/archives/libpam-modules-bin_1.5.2-6+deb12u3_amd64.deb' DescURI: 'http://deb.debian.org/debian-security/pool/updates/main/p/pam/libpam-modules-bin_1.5.2-6%2bdeb12u3_amd64.deb' ID:2 ErrorText: ''>
+check_conffile_prompt(/var/cache/apt/archives/libpam-modules-bin_1.5.2-6+deb12u3_amd64.deb)
+found pkg: libpam-modules-bin
+No conffiles in deb /var/cache/apt/archives/libpam-modules-bin_1.5.2-6+deb12u3_amd64.deb (There is no member named 'conffiles')
+<apt_pkg.AcquireItem object:Status: 2 Complete: 1 Local: 0 IsTrusted: 1 FileSize: 293236 DestFile:'/var/cache/apt/archives/libpam-modules_1.5.2-6+deb12u3_amd64.deb' DescURI: 'http://deb.debian.org/debian-security/pool/updates/main/p/pam/libpam-modules_1.5.2-6%2bdeb12u3_amd64.deb' ID:3 ErrorText: ''>
+check_conffile_prompt(/var/cache/apt/archives/libpam-modules_1.5.2-6+deb12u3_amd64.deb)
+found pkg: libpam-modules
+conffile line: /etc/security/access.conf dc21d0fd769d655b311d785670e5c6ae
+current md5: dc21d0fd769d655b311d785670e5c6ae
+conffile line: /etc/security/faillock.conf 164da8ffb87f3074179bc60b71d0b99f
+current md5: 164da8ffb87f3074179bc60b71d0b99f
+conffile line: /etc/security/group.conf f1e26e8db6f7abd2d697d7dad3422c36
+current md5: f1e26e8db6f7abd2d697d7dad3422c36
+conffile line: /etc/security/limits.conf 0b1967ff9042a716ce6b01cb999aa1f5
+current md5: 0b1967ff9042a716ce6b01cb999aa1f5
+conffile line: /etc/security/namespace.conf 6b3796403421d66db7defc46517711bc
+current md5: 6b3796403421d66db7defc46517711bc
+conffile line: /etc/security/namespace.init d9e6a7c85e966427ef23a04ec6c7000f
+current md5: d9e6a7c85e966427ef23a04ec6c7000f
+conffile line: /etc/security/pam_env.conf 89cc8702173d5cd51abc152ae9f8d6bc
+current md5: 89cc8702173d5cd51abc152ae9f8d6bc
+conffile line: /etc/security/sepermit.conf 3d82df292d497bbeaaf8ebef18cd14f1
+current md5: 3d82df292d497bbeaaf8ebef18cd14f1
+conffile line: /etc/security/time.conf 06e05c6079e839c8833ac7c3abfde192
+current md5: 06e05c6079e839c8833ac7c3abfde192
+<apt_pkg.AcquireItem object:Status: 2 Complete: 1 Local: 0 IsTrusted: 1 FileSize: 161408 DestFile:'/var/cache/apt/archives/libpam-runtime_1.5.2-6+deb12u3_all.deb' DescURI: 'http://deb.debian.org/debian-security/pool/updates/main/p/pam/libpam-runtime_1.5.2-6%2bdeb12u3_all.deb' ID:4 ErrorText: ''>
+check_conffile_prompt(/var/cache/apt/archives/libpam-runtime_1.5.2-6+deb12u3_all.deb)
+found pkg: libpam-runtime
+conffile line: /etc/pam.conf 87fc76f18e98ee7d3848f6b81b3391e5
+current md5: 87fc76f18e98ee7d3848f6b81b3391e5
+conffile line: /etc/pam.d/other 31aa7f2181889ffb00b87df4126d1701
+current md5: 31aa7f2181889ffb00b87df4126d1701
+<apt_pkg.AcquireItem object:Status: 2 Complete: 1 Local: 0 IsTrusted: 1 FileSize: 290236 DestFile:'/var/cache/apt/archives/libzstd1_1.5.4+dfsg2-5+deb12u1_amd64.deb' DescURI: 'http://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.4%2bdfsg2-5%2bdeb12u1_amd64.deb' ID:5 ErrorText: ''>
+check_conffile_prompt(/var/cache/apt/archives/libzstd1_1.5.4+dfsg2-5+deb12u1_amd64.deb)
+found pkg: libzstd1
+No conffiles in deb /var/cache/apt/archives/libzstd1_1.5.4+dfsg2-5+deb12u1_amd64.deb (There is no member named 'conffiles')
+<apt_pkg.AcquireItem object:Status: 2 Complete: 1 Local: 0 IsTrusted: 1 FileSize: 86880 DestFile:'/var/cache/apt/archives/zlib1g_1%3a1.2.13.dfsg-1+deb12u1_amd64.deb' DescURI: 'http://deb.debian.org/debian-security/pool/updates/main/z/zlib/zlib1g_1.2.13.dfsg-1%2bdeb12u1_amd64.deb' ID:6 ErrorText: ''>
+check_conffile_prompt(/var/cache/apt/archives/zlib1g_1%3a1.2.13.dfsg-1+deb12u1_amd64.deb)
+found pkg: zlib1g
+No conffiles in deb /var/cache/apt/archives/zlib1g_1%3a1.2.13.dfsg-1+deb12u1_amd64.deb (There is no member named 'conffiles')
+Packages blacklist due to conffile prompts: []
+Option --dry-run given, *not* performing real actions
+Packages that will be upgraded: libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 zlib1g
+Writing dpkg log to /var/log/unattended-upgrades/unattended-upgrades-dpkg.log
+applying set ['libpam-runtime', 'libpam-modules', 'libpam-modules-bin', 'libpam0g']
+Marking not allowed <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1> with -32768 pin
+Applying pinning: PkgFilePin(id=1, priority=-32768)
+Applying pin -32768 to package_file: <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1>
+left to upgrade {'libzstd1', 'zlib1g'}
+applying set ['zlib1g']
+Marking not allowed <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1> with -32768 pin
+Applying pinning: PkgFilePin(id=1, priority=-32768)
+Applying pin -32768 to package_file: <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1>
+left to upgrade {'libzstd1'}
+applying set ['libzstd1']
+Marking not allowed <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1> with -32768 pin
+Applying pinning: PkgFilePin(id=1, priority=-32768)
+Applying pin -32768 to package_file: <apt_pkg.PackageFile object: filename:'/var/lib/apt/lists/deb.debian.org_debian_dists_bookworm-updates_main_binary-amd64_Packages.lz4'  a=oldstable-updates,c=main,v=12-updates,o=Debian,l=Debian arch='amd64' site='deb.debian.org' IndexType='Debian Package Index' Size=11648 ID:1>
+left to upgrade set()
+All upgrades installed
+InstCount=0 DelCount=0 BrokenCount=0
+The list of kept packages can't be calculated in dry-run mode.
