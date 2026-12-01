@@ -1,0 +1,30 @@
+▶ /rest/user/login
+  ✔ POST login newly created user (106.409969ms)
+  ✔ POST login non-existing user (14.512775ms)
+  ✔ POST login without credentials (24.509854ms)
+  ✔ POST login with admin credentials (52.999583ms)
+  ✔ POST login with support-team credentials (30.277514ms)
+  ✔ POST login with MC SafeSearch credentials (26.331789ms)
+  ✔ POST login with Amy credentials (28.79235ms)
+  ✔ POST login with wurstbrot credentials expects 2FA token (20.511818ms)
+  ✔ POST login as bjoern.kimminich@gmail.com with known password (35.70526ms)
+  ✔ POST login with WHERE-clause disabling SQL injection attack (11.281801ms)
+  ✔ POST login with known email "admin@juice-sh.op" in SQL injection attack (15.288496ms)
+  ✔ POST login with known email "jim@juice-sh.op" in SQL injection attack (21.01111ms)
+  ✔ POST login with known email "bender@juice-sh.op" in SQL injection attack (19.18624ms)
+  ✔ POST login with non-existing email "acc0unt4nt@juice-sh.op" via UNION SELECT injection attack (25.424768ms)
+  ✔ POST login with query-breaking SQL Injection attack (18.328246ms)
+✔ /rest/user/login (956.128435ms)
+▶ /rest/saveLoginIp
+  ✔ GET last login IP will be saved as True-Client-IP header value (57.818109ms)
+  ✔ GET last login IP will be saved as remote IP when True-Client-IP is not present (41.371582ms)
+  ✔ GET last login IP returns 401 Unauthorized when no token is provided (18.098261ms)
+✔ /rest/saveLoginIp (117.755465ms)
+ℹ tests 18
+ℹ suites 2
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2601.224034

@@ -1,0 +1,49 @@
+▶ /rest/basket/:id
+  ✔ GET existing basket by id is not allowed via public API (10.143675ms)
+  ✔ GET a basket id that is not the user's own is refused (19.584683ms)
+  ✔ GET returns the user's own basket with its products (46.127463ms)
+  ✔ GET basket is refused for a forged JWT with no established session (14.58925ms)
+✔ /rest/basket/:id (644.857961ms)
+▶ /api/Baskets
+  ✔ POST new basket is not part of API (18.157556ms)
+  ✔ GET all baskets is not part of API (14.405989ms)
+✔ /api/Baskets (32.996767ms)
+▶ /api/Baskets/:id
+  ✔ GET existing basket is not part of API (16.059679ms)
+  ✔ PUT update existing basket is not part of API (15.390255ms)
+  ✔ DELETE existing basket is not part of API (13.980449ms)
+✔ /api/Baskets/:id (46.1026ms)
+▶ /rest/basket/:id
+  ✔ GET another user's basket is refused (IDOR fixed) (94.587538ms)
+✔ /rest/basket/:id (94.903009ms)
+▶ /rest/basket/:id/checkout
+  ✔ POST placing an order for a basket is not allowed via public API (3.421779ms)
+  ✔ POST placing an order for an existing basket returns orderId (202.145348ms)
+  ✔ POST placing an order for a non-existing basket fails (22.631487ms)
+  ✔ POST placing an order for a basket with a negative total cost is possible (42.333642ms)
+  ✔ POST placing an order for a basket with 99% discount is possible (67.672646ms)
+  ✔ POST placing an order applies campaign discount and delivery method for deluxe user (65.668984ms)
+  ✔ POST placing an order charges the wallet when the balance is sufficient (59.452595ms)
+  ✔ POST placing an order returns an error when the wallet balance is insufficient (65.563594ms)
+  ▶ error cases
+    ✔ should return 500 if QuantityModel.findOne fails during checkout (53.788997ms)
+    ✔ should return 500 if WalletModel.findOne fails during checkout (63.279311ms)
+    ✔ should return 500 if ordersCollection.insert fails during checkout (59.486957ms)
+    ✔ should return 500 if basket item cleanup fails after checkout (62.399948ms)
+    ✔ should return 500 if wallet bonus increment fails during checkout (60.424711ms)
+  ✔ error cases (300.10906ms)
+✔ /rest/basket/:id/checkout (829.848398ms)
+▶ /rest/basket/:id/coupon/:coupon
+  ✔ PUT apply valid coupon to existing basket (22.459819ms)
+  ✔ PUT apply invalid coupon is not accepted (21.424289ms)
+  ✔ PUT apply outdated coupon is not accepted (20.362989ms)
+  ✔ PUT apply valid coupon to non-existing basket throws error (19.424818ms)
+✔ /rest/basket/:id/coupon/:coupon (84.103809ms)
+ℹ tests 27
+ℹ suites 7
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3217.855649

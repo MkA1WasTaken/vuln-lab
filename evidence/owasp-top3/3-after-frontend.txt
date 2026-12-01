@@ -1,0 +1,14 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [4.645 seconds] - 2026-12-01T13:43:46.499Z
+
+
+ RUN  v4.1.12 /home/MkA1/CS/juiceshop/juice-shop/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  14:43:46
+   Duration  2.70s (transform 273ms, setup 304ms, import 787ms, tests 811ms, environment 643ms)
+

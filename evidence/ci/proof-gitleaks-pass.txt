@@ -1,0 +1,6 @@
+# gitleaks job on demo/vulnerable-dependency (should still PASS — no secret added)
+$ gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 1
+[90m3:11PM[0m [32mINF[0m [1m6 commits scanned.[0m
+[90m3:11PM[0m [32mINF[0m [1mscanned ~6606662 bytes (6.61 MB) in 11.2s[0m
+[90m3:11PM[0m [32mINF[0m [1mno leaks found[0m
+GITLEAKS_EXIT_CODE=0

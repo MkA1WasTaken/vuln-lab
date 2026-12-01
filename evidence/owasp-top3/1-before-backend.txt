@@ -1,0 +1,57 @@
+▶ SQL injection in login (routes/login.ts)
+  ✖ rejects the classic " ' OR 1=1--" email injection instead of logging in (75.470325ms)
+  ✔ rejects an "admin'--" comment injection (24.119124ms)
+  ✔ still logs a legitimate user in with correct credentials (38.198407ms)
+  ✔ rejects wrong password for a real account (12.66259ms)
+✖ SQL injection in login (routes/login.ts) (613.211859ms)
+▶ reading another user's basket (routes/basket.ts)
+  ✖ does not let one user read another user's basket by id (93.360818ms)
+  ✔ still lets a user read their own basket (60.93017ms)
+✖ reading another user's basket (routes/basket.ts) (154.754932ms)
+ℹ tests 6
+ℹ suites 2
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2307.862894
+
+✖ failing tests:
+
+test at test/api/securityTop3.test.ts:2:1270
+✖ rejects the classic " ' OR 1=1--" email injection instead of logging in (75.470325ms)
+  AssertionError [ERR_ASSERTION]: injection must not authenticate
+  
+  200 !== 401
+  
+      at TestContext.<anonymous> (/home/MkA1/CS/juiceshop/juice-shop/test/api/securityTop3.test.ts:32:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/api/securityTop3.test.ts:2:2697
+✖ does not let one user read another user's basket by id (93.360818ms)
+  AssertionError [ERR_ASSERTION]: another user's basket must not be returned
+      at TestContext.<anonymous> (/home/MkA1/CS/juiceshop/juice-shop/test/api/securityTop3.test.ts:71:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 200,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

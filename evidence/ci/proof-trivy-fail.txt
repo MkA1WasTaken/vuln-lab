@@ -1,0 +1,44 @@
+# Local reproduction of the security-scan workflow steps on branch demo/vulnerable-dependency
+# (gh CLI is unavailable in this environment, so these are the exact commands the
+#  GitHub Actions jobs run, executed locally. See .github/workflows/security.yml.)
+
+$ git rev-parse --abbrev-ref HEAD
+demo/vulnerable-dependency
+
+==================== JOB: trivy ====================
+$ trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress --format table .
+2026-12-01T15:11:01+01:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-01T15:11:01+01:00	INFO	Number of language-specific files	num=1
+2026-12-01T15:11:01+01:00	INFO	[pip] Detecting vulnerabilities...
+
+Report Summary
+
+┌─────────────────────────────┬──────┬─────────────────┐
+│           Target            │ Type │ Vulnerabilities │
+├─────────────────────────────┼──────┼─────────────────┤
+│ api-server/requirements.txt │ pip  │        3        │
+└─────────────────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+api-server/requirements.txt (pip)
+=================================
+Total: 3 (HIGH: 0, CRITICAL: 3)
+
+┌─────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬───────────────────────────────────────────────────────┐
+│ Library │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                         Title                         │
+├─────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼───────────────────────────────────────────────────────┤
+│ pyyaml  │ CVE-2019-20477 │ CRITICAL │ fixed  │ 5.1               │ 5.2           │ PyYAML: command execution through python/object/apply │
+│         │                │          │        │                   │               │ constructor in FullLoader                             │
+│         │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2019-20477            │
+│         ├────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────┤
+│         │ CVE-2020-14343 │          │        │                   │ 5.4           │ PyYAML: incomplete fix for CVE-2020-1747              │
+│         │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2020-14343            │
+│         ├────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────┤
+│         │ CVE-2020-1747  │          │        │                   │ 5.3.1         │ PyYAML: arbitrary command execution through           │
+│         │                │          │        │                   │               │ python/object/new when FullLoader is used             │
+│         │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2020-1747             │
+└─────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴───────────────────────────────────────────────────────┘
+TRIVY_EXIT_CODE=1
