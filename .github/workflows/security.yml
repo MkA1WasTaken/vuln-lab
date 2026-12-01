@@ -1,0 +1,78 @@
+name: security-scan
+
+# Runs on every push and on pull requests. The build fails if Trivy finds a
+# HIGH or CRITICAL vulnerability, or if gitleaks finds a secret.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  TRIVY_VERSION: "0.76.2"
+  GITLEAKS_VERSION: "8.30.1"
+
+jobs:
+  trivy:
+    name: Trivy (dependencies) — fail on HIGH/CRITICAL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Trivy ${{ env.TRIVY_VERSION }}
+        run: |
+          curl -sfL "https://raw.githubusercontent.com/aquasecurity/trivy/v${TRIVY_VERSION}/contrib/install.sh" \
+            | sh -s -- -b "${RUNNER_TEMP}/bin" "v${TRIVY_VERSION}"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Trivy filesystem scan
+        # --exit-code 1 makes the step (and the build) fail when any HIGH or
+        # CRITICAL vulnerability is found in a dependency manifest.
+        # TRIVY_USERNAME/PASSWORD authenticate the vulnerability-DB pull from
+        # ghcr.io with the built-in token, avoiding anonymous rate limits.
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --no-progress \
+            --format table \
+            .
+
+  gitleaks:
+    name: gitleaks (secrets) — fail on any finding
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so `gitleaks git` can see every commit
+
+      - name: Install gitleaks ${{ env.GITLEAKS_VERSION }}
+        run: |
+          curl -sfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            -o "${RUNNER_TEMP}/gitleaks.tgz"
+          tar -xzf "${RUNNER_TEMP}/gitleaks.tgz" -C "${RUNNER_TEMP}" gitleaks
+          echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
+
+      - name: gitleaks scan (history + working tree)
+        # Exits non-zero on any finding. The .gitleaks.toml allowlist filters
+        # known false positives (public keys embedded in scan artifacts).
+        run: |
+          gitleaks git . \
+            --config .gitleaks.toml \
+            --redact \
+            --no-banner \
+            --exit-code 1 \
+            --report-path "${RUNNER_TEMP}/gitleaks-report.json"
+
+      - name: Upload gitleaks report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: ${{ runner.temp }}/gitleaks-report.json
+          if-no-files-found: ignore
