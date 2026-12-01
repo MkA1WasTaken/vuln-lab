@@ -29,3 +29,11 @@ assets:
     data: high
     owners:
       web: app team
+
+  pulsefit-api:new:
+    name: API server
+    exposure: internet
+    data: high
+    owners:
+      os-pkgs: platform
+      lang-pkgs: backend team
