@@ -1,0 +1,238 @@
+---
+# Pulsefit API host hardening.
+#
+# Fixes Lynis findings in code instead of by hand, across the categories the
+# audit flagged: SSH settings, firewall, unused services/drivers, auth/password
+# policy, logging, legal banner — plus automatic security patching (see the
+# "patching" tag). Idempotent; safe to re-run.
+#
+# Run:   ansible-playbook -i inventory.ini harden.yml
+# Patch-only:  ansible-playbook -i inventory.ini harden.yml --tags patching
+#
+# Lynis control IDs are noted against each change so the audit delta is traceable.
+
+- name: Harden the Pulsefit API host
+  hosts: pulsefit
+  become: true
+  vars:
+    ssh_hardening:            # SSH-7408
+      PermitRootLogin: "no"
+      PasswordAuthentication: "no"
+      X11Forwarding: "no"
+      AllowTcpForwarding: "no"
+      AllowAgentForwarding: "no"
+      MaxAuthTries: "3"
+      MaxSessions: "2"
+      ClientAliveInterval: "300"
+      ClientAliveCountMax: "2"
+      LoginGraceTime: "30"
+      TCPKeepAlive: "no"
+      Compression: "no"
+      LogLevel: "VERBOSE"
+      Banner: "/etc/issue.net"
+    blacklisted_modules:      # NETW-3200, USB-1000, STRG-1846 (unused drivers)
+      - dccp
+      - sctp
+      - rds
+      - tipc
+      - usb-storage
+      - firewire-core
+
+  handlers:
+    - name: restart ssh
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+      failed_when: false   # container may not run the service manager
+
+  tasks:
+    # sshd -t validation needs the privilege-separation dir, which a freshly
+    # installed container lacks (a real VM creates it at boot).
+    - name: Ensure sshd privilege-separation directory exists
+      ansible.builtin.file:
+        path: /run/sshd
+        state: directory
+        mode: "0755"
+
+    # --- SSH settings (SSH-7408) -------------------------------------------
+    - name: Harden sshd_config options
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?\\s*{{ item.key }}\\b"
+        line: "{{ item.key }} {{ item.value }}"
+        state: present
+        validate: "sshd -t -f %s"
+      loop: "{{ ssh_hardening | dict2items }}"
+      notify: restart ssh
+
+    # --- Legal banner (BANN-7126) ------------------------------------------
+    - name: Install a legal warning banner
+      ansible.builtin.copy:
+        dest: "{{ item }}"
+        content: |
+          ******************************************************************
+          * Pulsefit authorised use only. Activity is logged and monitored. *
+          * Disconnect now if you are not an authorised user.               *
+          ******************************************************************
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - /etc/issue
+        - /etc/issue.net
+
+    # --- Password / auth policy (AUTH-9230/9286/9328) ----------------------
+    - name: Set password and login policy in /etc/login.defs
+      ansible.builtin.lineinfile:
+        path: /etc/login.defs
+        regexp: "^#?\\s*{{ item.key }}\\b"
+        line: "{{ item.key }}\t{{ item.value }}"
+        state: present
+      loop:
+        - { key: "SHA_CRYPT_MIN_ROUNDS", value: "65536" }
+        - { key: "PASS_MAX_DAYS", value: "365" }
+        - { key: "PASS_MIN_DAYS", value: "1" }
+        - { key: "PASS_WARN_AGE", value: "14" }
+        - { key: "UMASK", value: "027" }
+
+    # --- Disable core dumps (KRNL-5820) ------------------------------------
+    - name: Disable core dumps via limits.conf
+      ansible.builtin.copy:
+        dest: /etc/security/limits.d/10-hardening.conf
+        content: |
+          * hard core 0
+          * soft core 0
+        owner: root
+        group: root
+        mode: "0644"
+
+    # --- Unused services / drivers (NETW-3200, USB-1000, STRG-1846) --------
+    - name: Ensure /etc/modprobe.d exists
+      ansible.builtin.file:
+        path: /etc/modprobe.d
+        state: directory
+        mode: "0755"
+
+    - name: Blacklist uncommon network protocols and storage drivers
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/hardening.conf
+        content: |
+          {% for m in blacklisted_modules %}
+          install {{ m }} /bin/true
+          {% endfor %}
+        owner: root
+        group: root
+        mode: "0644"
+
+    # --- Hardening / logging packages (DEB-*, PKGS-7370, LOGG-2130) --------
+    - name: Install security and logging packages
+      ansible.builtin.apt:
+        name:
+          - fail2ban          # DEB-0880  brute-force protection
+          - debsums           # PKGS-7370 package file verification
+          - libpam-tmpdir     # DEB-0280  per-session TMPDIR
+          - needrestart       # DEB-0831  restart services after upgrades
+          - apt-listchanges   # DEB-0811  show changes before upgrades
+          - rsyslog           # LOGG-2130 system logging daemon
+          - acct              # ACCT-9622 process accounting
+        state: present
+        update_cache: true
+
+    # --- Firewall (FIRE-4590) ----------------------------------------------
+    - name: Set UFW default policies (deny inbound, allow outbound)
+      ansible.builtin.command: "ufw --force default {{ item.policy }} {{ item.direction }}"
+      loop:
+        - { policy: "deny", direction: "incoming" }
+        - { policy: "allow", direction: "outgoing" }
+      register: ufw_default
+      changed_when: "'Default' in ufw_default.stdout or ufw_default.rc == 0"
+      failed_when: false
+
+    - name: Allow SSH through the firewall (rate-limited)
+      ansible.builtin.command: ufw limit 22/tcp
+      register: ufw_ssh
+      changed_when: "'added' in ufw_ssh.stdout or 'updated' in ufw_ssh.stdout"
+      failed_when: false
+
+    - name: Enable UFW
+      ansible.builtin.command: ufw --force enable
+      register: ufw_enable
+      changed_when: "'active' in ufw_enable.stdout"
+      failed_when: false
+
+# ===========================================================================
+# PATCHING  (task 3): automatic security updates + a pending-patch report.
+# Run everything with --tags patching to do only this part.
+# ===========================================================================
+- name: Configure automatic security updates and report pending patches
+  hosts: pulsefit
+  become: true
+  tags: patching
+  tasks:
+    - name: Ensure unattended-upgrades and update-notifier are installed
+      ansible.builtin.apt:
+        name:
+          - unattended-upgrades
+          - apt-listchanges
+        state: present
+        update_cache: true
+
+    # Turn on daily package-list refresh + unattended security upgrades.
+    - name: Enable periodic + unattended upgrades
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+          APT::Periodic::AutocleanInterval "7";
+        owner: root
+        group: root
+        mode: "0644"
+
+    # Restrict unattended upgrades to the security pocket and auto-reboot off-hours.
+    - name: Configure unattended-upgrades to apply security updates only
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/52unattended-upgrades-local
+        content: |
+          Unattended-Upgrade::Origins-Pattern {
+              "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+          };
+          Unattended-Upgrade::Automatic-Reboot "true";
+          Unattended-Upgrade::Automatic-Reboot-Time "03:30";
+          Unattended-Upgrade::Remove-Unused-Dependencies "true";
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Refresh the package index
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Collect the list of pending (upgradable) packages
+      ansible.builtin.shell: >
+        apt-get --just-print upgrade 2>/dev/null
+        | awk '/^Inst/ {print $2, $3, $4}'
+      register: pending
+      changed_when: false
+
+    - name: Collect the pending SECURITY patches (dry-run of unattended-upgrades)
+      ansible.builtin.command: unattended-upgrades --dry-run -d
+      register: pending_sec
+      changed_when: false
+      failed_when: false
+
+    - name: Write the pending-patches report
+      ansible.builtin.copy:
+        dest: /work/reports/pending-patches.txt
+        content: |
+          Pending patches report — {{ ansible_date_time.iso8601 | default('generated at apply time') }}
+          Host: {{ inventory_hostname }}
+
+          === All upgradable packages (apt-get --just-print upgrade) ===
+          {{ pending.stdout | default('(none)') }}
+
+          === Security-pocket patches unattended-upgrades would apply ===
+          {{ pending_sec.stdout | default('(none)') }}
+        owner: root
+        group: root
+        mode: "0644"

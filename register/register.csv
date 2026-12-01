@@ -1,0 +1,55 @@
+ref,title,source,system,severity,owner,opened,deadline,status,notes
+APP-01,Upgrade base image (debian 10.13 is end of life),Trivy (SCA),API server,P1,platform,,2026-11-27,resolved,138 finding(s)
+APP-02,"Upgrade Flask stack (Flask 3.1.3, Jinja2 3.1.6, Werkzeug 3.1.9)",Trivy (SCA),API server,P1,backend team,,2026-11-27,resolved,18 finding(s)
+APP-03,"Upgrade sanitize-html (lodash 4.17.21, sanitize-html 2.18.0)",Trivy (SCA),Member app,P1,app team,,2026-10-08,overdue,15 finding(s)
+APP-04,"Replace old JWT libraries (base64url 3.0.0, express-jwt 6.0.0, jsonweb",Trivy (SCA),Member app,P1,app team,,2026-12-08,open,18 finding(s)
+APP-05,"Upgrade requests stack (idna 3.15, requests 2.33.0, urllib3 2.8.0)",Trivy (SCA),API server,P2,backend team,,2026-12-20,resolved,19 finding(s)
+APP-06,Upgrade basic-ftp to 6.2.4 or later,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,3 finding(s)
+APP-07,No fix yet: notevil,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-08,No fix yet: hbs,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-09,No fix yet: openssl (OS package),Trivy (SCA),Member app,P2,platform,,2026-12-31,open,8 finding(s)
+APP-10,Upgrade tar to 7.5.21 or later,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,12 finding(s)
+APP-11,Upgrade crypto-js to 4.2.0 or later,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,2 finding(s)
+APP-12,No fix yet: gcc-14 (OS package),Trivy (SCA),Member app,P2,platform,,2026-12-31,open,28 finding(s)
+APP-13,Upgrade zlib (OS package) to 1:1.3.dfsg+really1.3.1-1+deb13u1 or later,Trivy (SCA),Member app,P2,platform,,2026-12-31,open,2 finding(s)
+APP-14,Upgrade file-type to 21.3.1 or later,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-15,No fix yet: glibc (OS package),Trivy (SCA),Member app,P2,platform,,2026-12-31,open,17 finding(s)
+APP-16,Upgrade uuid to 13.0.1 or later,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-17,Set security headers (server.ts helmet setup),OWASP ZAP (DAST),Member app,P2,app team,,2026-11-14,overdue,4 finding(s)
+APP-18,No fix yet: marsdb,Trivy (SCA),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-19,Fix code: hardcoded-jwt-secret (1 place),Semgrep (SAST),Member app,P2,app team,,2026-12-25,resolved,1 finding(s)
+APP-20,Fix code: express-res-sendfile (4 places),Semgrep (SAST),Member app,P2,app team,,2026-12-31,open,4 finding(s)
+APP-21,Fix code: express-sequelize-injection (2 places),Semgrep (SAST),Member app,P2,app team,,2026-12-31,open,2 finding(s)
+APP-22,Fix code: express-open-redirect (1 place),Semgrep (SAST),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-23,Fix code: code-string-concat (1 place),Semgrep (SAST),Member app,P2,app team,,2026-12-31,open,1 finding(s)
+APP-24,Fix code: express-check-directory-listing (5 places),Semgrep (SAST),Member app,P2,app team,,2026-12-31,open,5 finding(s)
+APP-25,Upgrade messageformat to 3.0.0-beta.0 or later,Trivy (SCA),Member app,P3,app team,,2027-03-01,open,1 finding(s)
+APP-26,Upgrade @tootallnate/once to 3.0.1 or later,Trivy (SCA),Member app,P3,app team,,2027-03-01,open,1 finding(s)
+APP-27,Fix: Dangerous JS Functions,OWASP ZAP (DAST),Member app,P3,app team,,2027-03-01,open,1 finding(s)
+AWS-0104,SG allows unrestricted egress to any IP,trivy config (IaC),pulsefit-iac,Critical,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0107,"SG allows unrestricted ingress (22, 3306) from 0.0.0.0/0",trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0180,RDS instance publicly accessible,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0080,RDS storage not encrypted,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0092,S3 bucket public-read ACL,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0086,S3 public access block: block_public_acls off,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0087,S3 public access block: block_public_policy off,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0091,S3 public access block: ignore_public_acls off,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0093,S3 public access block: restrict_public_buckets off,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0132,S3 bucket not encrypted with CMK,trivy config (IaC),pulsefit-iac,High,platform,2026-12-01,2026-12-08,resolved,Terraform; never applied
+AWS-0089,S3 bucket access logging disabled,trivy config (IaC),pulsefit-iac,Low,platform,2026-12-01,2027-05-30,accepted,Terraform; never applied
+AUTH-9230,Password hashing rounds not set,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+AUTH-9286,Password min/max age not set,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+AUTH-9328,Default umask too permissive,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+KRNL-5820,Core dumps not disabled,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+NETW-3200,Unused network protocols (dccp/sctp/rds/tipc) enabled,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+USB-1000,USB storage driver not disabled,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+STRG-1846,Firewire storage driver not disabled,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+DEB-0280,libpam-tmpdir not installed,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+DEB-0831,needrestart not installed,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+PKGS-7370,debsums not installed,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+DEB-0811,apt-listchanges not installed,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+ACCT-9622,Process accounting not enabled,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+BANN-7126,No legal banner,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+SSH-7408,sshd_config not hardened,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,resolved,hardening index 58->67
+FIRE-4590,Firewall not detected by Lynis,Lynis (host audit),pulsefit-api-host,Medium,platform,2026-12-01,2026-12-31,open,ufw active but Lynis in container does not credit it
+PKGS-7392,Vulnerable/outdated packages present,Lynis (host audit),pulsefit-api-host,High,platform,2026-12-01,2026-12-31,mitigated,unattended-upgrades enabled; see pending-patches.txt

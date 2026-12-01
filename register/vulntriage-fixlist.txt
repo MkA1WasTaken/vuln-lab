@@ -1,0 +1,36 @@
+  #  Pri  Fix                                                        CVEs Worst             EPSS KEV  System       Owner        Due        Flag
+-----------------------------------------------------------------------------------------------------------------------------------------------
+  1  P1   Upgrade base image (debian 10.13 is end of life)             75 CVE-2019-8457     1.00 no   API server   platform     2026-11-27 done
+  2  P1   Upgrade Flask stack (Flask 3.1.3, Jinja2 3.1.6, Werkzeug 3   18 CVE-2019-14322    0.56 no   API server   backend team 2026-11-27 done
+  3  P1   Upgrade sanitize-html (lodash 4.17.21, sanitize-html 2.18.   15 CVE-2021-23337    0.21 no   Member app   app team     2026-10-08 OVERDUE
+  4  P1   Replace old JWT libraries (base64url 3.0.0, express-jwt 6.   13 CVE-2016-4055     0.10 no   Member app   app team     2026-12-08 
+  5  P2   Upgrade requests stack (idna 3.15, requests 2.33.0, urllib   19 CVE-2018-18074    0.07 no   API server   backend team 2026-12-20 done
+  6  P2   Upgrade basic-ftp to 6.2.4 or later                           3 CVE-2026-126346   0.03 no   Member app   app team     2026-12-31 
+  7  P2   No fix yet: notevil                                           1 CVE-2021-23771    0.01 no   Member app   app team     2026-12-31 
+  8  P2   No fix yet: hbs                                               1 CVE-2021-32822    0.01 no   Member app   app team     2026-12-31 
+  9  P2   No fix yet: openssl (OS package)                              8 CVE-2026-95692    0.01 no   Member app   platform     2026-12-31 
+ 10  P2   Upgrade tar to 7.5.21 or later                               12 CVE-2026-59873    0.01 no   Member app   app team     2026-12-31 
+ 11  P2   Upgrade crypto-js to 4.2.0 or later                           2 CVE-2023-46233    0.01 no   Member app   app team     2026-12-31 
+ 12  P2   No fix yet: gcc-14 (OS package)                               7 CVE-2026-114691   0.01 no   Member app   platform     2026-12-31 
+ 13  P2   Upgrade zlib (OS package) to 1:1.3.dfsg+really1.3.1-1+deb1    2 CVE-2026-85091    0.00 no   Member app   platform     2026-12-31 
+ 14  P2   Upgrade file-type to 21.3.1 or later                          1 CVE-2026-31808    0.00 no   Member app   app team     2026-12-31 
+ 15  P2   No fix yet: glibc (OS package)                               17 CVE-2026-6238     0.00 no   Member app   platform     2026-12-31 
+ 16  P2   Upgrade uuid to 13.0.1 or later                               1 CVE-2026-41907    0.00 no   Member app   app team     2026-12-31 
+ 17  P2   Set security headers (server.ts helmet setup)                 3 ZAP-10038            - no   Member app   app team     2026-11-14 OVERDUE
+ 18  P2   No fix yet: marsdb                                            1 GHSA-5mrr-rgp6-x     - no   Member app   app team     2026-12-31 
+ 19  P2   Fix code: hardcoded-jwt-secret (1 place)                      1 hardcoded-jwt-se     - no   Member app   app team     2026-12-25 done
+ 20  P2   Fix code: express-res-sendfile (4 places)                     1 express-res-send     - no   Member app   app team     2026-12-31 
+ 21  P2   Fix code: express-sequelize-injection (2 places)              1 express-sequeliz     - no   Member app   app team     2026-12-31 
+ 22  P2   Fix code: express-open-redirect (1 place)                     1 express-open-red     - no   Member app   app team     2026-12-31 
+ 23  P2   Fix code: code-string-concat (1 place)                        1 code-string-conc     - no   Member app   app team     2026-12-31 
+ 24  P2   Fix code: express-check-directory-listing (5 places)          1 express-check-di     - no   Member app   app team     2026-12-31 
+ 25  P3   Upgrade messageformat to 3.0.0-beta.0 or later                1 CVE-2025-57349    0.01 no   Member app   app team     2027-03-01 
+ 26  P3   Upgrade @tootallnate/once to 3.0.1 or later                   1 CVE-2026-3449     0.00 no   Member app   app team     2027-03-01 
+ 27  P3   Fix: Dangerous JS Functions                                   1 ZAP-10110            - no   Member app   app team     2027-03-01 
+
+306 findings (208 unique per system) resolved by 27 fixes: P1 4, P2 20, P3 3, P4 0
+Open findings by severity: P1 2, P2 100, P3 25, P4 3 (total 130)
+Overdue fixes (past deadline, still open): 2 -> #3 Upgrade sanitize-html (lodas (due 2026-10-08), #17 Set security headers (server (due 2026-11-14)
+Mean time to remediate: 9.8 days over 4 resolved finding(s)
+Overrides: 14 marked not reachable (priority lowered), 39 risk-accepted (not listed)
+Full list written to ../register/vulntriage-findings.csv

@@ -1,0 +1,45 @@
+2026-12-01T15:56:14+01:00	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-01T15:56:14+01:00	INFO	[checks-client] Using existing checks from cache	path="/home/MkA1/.cache/trivy/policy/content"
+2026-12-01T15:56:15+01:00	INFO	[terraform scanner] Scanning root module	file_path="."
+2026-12-01T15:56:15+01:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="db_password"
+2026-12-01T15:56:15+01:00	INFO	Detected config files	num=2
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (UNKNOWN: 0, LOW: 1, MEDIUM: 0, HIGH: 0, CRITICAL: 0)
+
+AWS-0089 (LOW): Bucket has logging disabled
+════════════════════════════════════════
+Ensures S3 bucket logging is enabled for S3 buckets
+
+See https://avd.aquasec.com/misconfig/aws-0089
+────────────────────────────────────────
+ main.tf:31-33
+────────────────────────────────────────
+  31 ┌ resource "aws_s3_bucket" "exports" {
+  32 │   bucket = "pulsefit-member-exports"
+  33 └ }
+────────────────────────────────────────
+
+
+
+📣 Notices:
+  - Version 0.77.0 of Trivy is now available, current version is 0.76.2
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
+

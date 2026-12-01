@@ -1,0 +1,87 @@
+
+PLAY [Harden the Pulsefit API host] ********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Ensure sshd privilege-separation directory exists] ***********************
+ok: [localhost]
+
+TASK [Harden sshd_config options] **********************************************
+ok: [localhost] => (item={'key': 'PermitRootLogin', 'value': 'no'})
+ok: [localhost] => (item={'key': 'PasswordAuthentication', 'value': 'no'})
+ok: [localhost] => (item={'key': 'X11Forwarding', 'value': 'no'})
+ok: [localhost] => (item={'key': 'AllowTcpForwarding', 'value': 'no'})
+ok: [localhost] => (item={'key': 'AllowAgentForwarding', 'value': 'no'})
+ok: [localhost] => (item={'key': 'MaxAuthTries', 'value': '3'})
+ok: [localhost] => (item={'key': 'MaxSessions', 'value': '2'})
+ok: [localhost] => (item={'key': 'ClientAliveInterval', 'value': '300'})
+ok: [localhost] => (item={'key': 'ClientAliveCountMax', 'value': '2'})
+ok: [localhost] => (item={'key': 'LoginGraceTime', 'value': '30'})
+ok: [localhost] => (item={'key': 'TCPKeepAlive', 'value': 'no'})
+ok: [localhost] => (item={'key': 'Compression', 'value': 'no'})
+ok: [localhost] => (item={'key': 'LogLevel', 'value': 'VERBOSE'})
+ok: [localhost] => (item={'key': 'Banner', 'value': '/etc/issue.net'})
+
+TASK [Install a legal warning banner] ******************************************
+ok: [localhost] => (item=/etc/issue)
+ok: [localhost] => (item=/etc/issue.net)
+
+TASK [Set password and login policy in /etc/login.defs] ************************
+ok: [localhost] => (item={'key': 'SHA_CRYPT_MIN_ROUNDS', 'value': '65536'})
+ok: [localhost] => (item={'key': 'PASS_MAX_DAYS', 'value': '365'})
+ok: [localhost] => (item={'key': 'PASS_MIN_DAYS', 'value': '1'})
+ok: [localhost] => (item={'key': 'PASS_WARN_AGE', 'value': '14'})
+ok: [localhost] => (item={'key': 'UMASK', 'value': '027'})
+
+TASK [Disable core dumps via limits.conf] **************************************
+ok: [localhost]
+
+TASK [Ensure /etc/modprobe.d exists] *******************************************
+changed: [localhost]
+
+TASK [Blacklist uncommon network protocols and storage drivers] ****************
+changed: [localhost]
+
+TASK [Install security and logging packages] ***********************************
+changed: [localhost]
+
+TASK [Set UFW default policies (deny inbound, allow outbound)] *****************
+changed: [localhost] => (item={'policy': 'deny', 'direction': 'incoming'})
+changed: [localhost] => (item={'policy': 'allow', 'direction': 'outgoing'})
+
+TASK [Allow SSH through the firewall (rate-limited)] ***************************
+changed: [localhost]
+
+TASK [Enable UFW] **************************************************************
+changed: [localhost]
+
+PLAY [Configure automatic security updates and report pending patches] *********
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Ensure unattended-upgrades and update-notifier are installed] ************
+ok: [localhost]
+
+TASK [Enable periodic + unattended upgrades] ***********************************
+changed: [localhost]
+
+TASK [Configure unattended-upgrades to apply security updates only] ************
+changed: [localhost]
+
+TASK [Refresh the package index] ***********************************************
+ok: [localhost]
+
+TASK [Collect the list of pending (upgradable) packages] ***********************
+ok: [localhost]
+
+TASK [Collect the pending SECURITY patches (dry-run of unattended-upgrades)] ***
+ok: [localhost]
+
+TASK [Write the pending-patches report] ****************************************
+changed: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=20   changed=9    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
