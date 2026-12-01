@@ -1,0 +1,18 @@
+# Baseline: Trivy on the clean api-server/requirements.txt (branch ci/security-scanning), expected PASS
+$ trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
+2026-12-01T15:11:59+01:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-01T15:11:59+01:00	INFO	Number of language-specific files	num=1
+2026-12-01T15:11:59+01:00	INFO	[pip] Detecting vulnerabilities...
+
+Report Summary
+
+┌──────────────────┬──────┬─────────────────┐
+│      Target      │ Type │ Vulnerabilities │
+├──────────────────┼──────┼─────────────────┤
+│ requirements.txt │ pip  │        0        │
+└──────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+TRIVY_EXIT_CODE=0

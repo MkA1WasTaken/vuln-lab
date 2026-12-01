@@ -1,0 +1,69 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [4.662 seconds] - 2026-12-01T13:43:18.152Z
+
+
+ RUN  v4.1.12 /home/MkA1/CS/juiceshop/juice-shop/frontend
+
+stderr | src/app/search-result/search-result.component.spec.ts > SearchResultComponent > renders the search term as encoded text, not live markup (reflected XSS fix)
+WARNING: sanitizing HTML stripped some content, see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss
+
+ ❯  frontend  src/app/search-result/search-result.component.spec.ts (30 tests | 2 failed) 876ms
+     × keeps the search query as a plain string and does not trust it as HTML (reflected XSS fix) 27ms
+     × renders the search term as encoded text, not live markup (reflected XSS fix) 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   frontend  src/app/search-result/search-result.component.spec.ts > SearchResultComponent > keeps the search query as a plain string and does not trust it as HTML (reflected XSS fix)
+AssertionError: expected Observable{ _subscribe: [Function] } to be '<script>scripttag</script>' // Object.is equality
+
+- Expected:
+"<script>scripttag</script>"
+
++ Received:
+Observable {
+  "_subscribe": [Function anonymous],
+}
+
+ ❯ src/app/search-result/search-result.component.spec.ts:222:39
+    220|         component.filterTable()
+    221|         // The query is stored verbatim as a string, to be HTML-encode…
+    222|         expect(component.searchValue).toBe('<script>scripttag</script>…
+       |                                       ^
+    223|         // ...and is never passed through the sanitizer bypass that wo…
+    224|         expect(sanitizer.bypassSecurityTrustHtml).not.toHaveBeenCalled…
+ ❯ new ZoneAwarePromise node_modules/zone.js/fesm2015/zone.js:2701:25
+ ❯ new ZoneAwarePromise node_modules/zone.js/fesm2015/zone.js:2701:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL   frontend  src/app/search-result/search-result.component.spec.ts > SearchResultComponent > renders the search term as encoded text, not live markup (reflected XSS fix)
+AssertionError: expected <img src="x"></img> to be null
+
+- Expected:
+null
+
++ Received:
+<img
+  src="x"
+/>
+
+ ❯ src/app/search-result/search-result.component.spec.ts:235:42
+    233|         expect(el).toBeTruthy()
+    234|         // No element is injected from the payload; it is shown as lit…
+    235|         expect(el!.querySelector('img')).toBeNull()
+       |                                          ^
+    236|         expect(el!.textContent).toContain(payload)
+    237|     })
+ ❯ new ZoneAwarePromise node_modules/zone.js/fesm2015/zone.js:2701:25
+ ❯ new ZoneAwarePromise node_modules/zone.js/fesm2015/zone.js:2701:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  14:43:18
+   Duration  2.79s (transform 269ms, setup 313ms, import 793ms, tests 876ms, environment 651ms)
+

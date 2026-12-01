@@ -1,0 +1,18 @@
+▶ SQL injection in login (routes/login.ts)
+  ✔ rejects the classic " ' OR 1=1--" email injection instead of logging in (53.549516ms)
+  ✔ rejects an "admin'--" comment injection (22.609958ms)
+  ✔ still logs a legitimate user in with correct credentials (53.138784ms)
+  ✔ rejects wrong password for a real account (12.683736ms)
+✔ SQL injection in login (routes/login.ts) (591.323506ms)
+▶ reading another user's basket (routes/basket.ts)
+  ✔ does not let one user read another user's basket by id (74.131796ms)
+  ✔ still lets a user read their own basket (63.084215ms)
+✔ reading another user's basket (routes/basket.ts) (137.670742ms)
+ℹ tests 6
+ℹ suites 2
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2250.334616
