@@ -1,5 +1,5 @@
 # Python 3.14 on Debian 13 (trixie), both supported
-FROM python:3.14-slim-trixie
+FROM python:3.15-slim-trixie
 
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
