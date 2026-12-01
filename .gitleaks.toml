@@ -1,0 +1,18 @@
+# gitleaks configuration for vuln-lab.
+# Extends the built-in rules and allowlists known false positives.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = """
+The scan artifacts under scans/ are third-party tool output (Trivy/ZAP reports)
+that embed Docker image metadata. 'GPG_KEY=<40 hex>' is the PUBLIC GPG signing
+key of the official Python base image, not a secret of this project, so the
+generic-api-key rule flags it as a false positive. Allowlisted by the exact
+shape of that value.
+"""
+regexTarget = "match"
+regexes = [
+  '''GPG_KEY=[A-Fa-f0-9]{40}''',
+]
