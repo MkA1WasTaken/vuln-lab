@@ -1,0 +1,20 @@
+# Findings whose priority the scanners cannot judge on their own.
+#
+# Each override needs:
+#   id        the CVE or ZAP-<plugin id>
+#   reason    why, in one sentence; overrides without a reason are ignored
+#   review    the date to look at it again; after that date it is ignored
+# Optional:
+#   system    the image name or site URL it applies to (default: every system)
+#   package   the package or Debian source package it applies to (default: all)
+#   reachable false -> the vulnerable code cannot be reached here; priority drops one level
+#   accept    true  -> risk accepted; left out of the fix list but kept in the CSV
+#   accepted_by  who accepted the risk
+
+overrides:
+  - id: CVE-2023-50387
+    system: pulsefit-api:old
+    package: systemd
+    reachable: false
+    reason: "DNSSEC validation flaw in systemd-resolved; the container does not run systemd or any DNS resolver"
+    review: 2027-03-01
