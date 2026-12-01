@@ -1,0 +1,15 @@
+# CWE -> OWASP Top 10:2025 category, used by vulntriage --owasp-map.
+#
+# Trivy findings need no entry: a known-vulnerable package is always
+# A03:2025 Software Supply Chain Failures, and the tool sets that itself.
+#
+# Add one line per CWE that ZAP reports. To find the category, open
+# https://owasp.org/Top10/2025/ and check the "List of Mapped CWEs" at the
+# bottom of each category page.
+
+cwe:
+  CWE-79: "A05:2025 Injection"   # cross-site scripting
+  CWE-89: "A05:2025 Injection"   # SQL injection
+  # CWE-693: ""                  # e.g. Content Security Policy header not set
+  # CWE-1021: ""                 # e.g. missing anti-clickjacking header
+  # CWE-319: ""                  # e.g. data sent without encryption

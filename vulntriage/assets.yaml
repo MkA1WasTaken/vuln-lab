@@ -1,0 +1,31 @@
+# exposure: internet     reachable from the internet
+#           internal     only reachable inside Pulsefit's network
+#           unreachable  installed but not reachable (no open port, code never loaded)
+# data:     high         health, payment or personal data
+#           normal       anything else
+# owners:   who fixes findings in each layer (os-pkgs = OS packages, lang-pkgs = app libraries)
+
+assets:
+  pulsefit-api:old:
+    name: API server
+    exposure: internet
+    data: high
+    owners:
+      os-pkgs: platform
+      lang-pkgs: backend team
+
+  bkimminich/juice-shop:
+    name: Member app
+    exposure: internet
+    data: high
+    owners:
+      os-pkgs: platform
+      lang-pkgs: app team
+
+
+  http://localhost:3000:
+    name: Member app
+    exposure: internet
+    data: high
+    owners:
+      web: app team
