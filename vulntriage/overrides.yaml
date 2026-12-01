@@ -1,12 +1,14 @@
 # Findings whose priority the scanners cannot judge on their own.
 #
 # Each override needs:
-#   id        the CVE or ZAP-<plugin id>
+#   id        the CVE, ZAP-<plugin id> or Semgrep rule name; wildcards work, e.g. "CVE-*"
+#             (pair a wildcard id with a package, or it matches everything)
 #   reason    why, in one sentence; overrides without a reason are ignored
 #   review    the date to look at it again; after that date it is ignored
 # Optional:
 #   system    the image name or site URL it applies to (default: every system)
-#   package   the package or Debian source package it applies to (default: all)
+#   package   the package, Debian source package or (Semgrep) file it applies to
+#             (default: all); wildcards work, e.g. ".github/*"
 #   reachable false -> the vulnerable code cannot be reached here; priority drops one level
 #   accept    true  -> risk accepted; left out of the fix list but kept in the CSV
 #   accepted_by  who accepted the risk
@@ -18,3 +20,156 @@ overrides:
     reachable: false
     reason: "DNSSEC validation flaw in systemd-resolved; the container does not run systemd or any DNS resolver"
     review: 2027-03-01
+
+  # --- Semgrep: files that are not part of what we run -------------------------
+
+  - id: github-actions-mutable-action-tag
+    system: semgrep-juiceshop
+    package: ".github/*"
+    accept: true
+    reason: "Upstream Juice Shop's CI workflows; .dockerignore keeps .github/ out of the image and Pulsefit never runs them"
+    review: 2027-03-01
+  - id: run-shell-injection
+    system: semgrep-juiceshop
+    package: ".github/*"
+    accept: true
+    reason: "Upstream Juice Shop's CI workflows; .dockerignore keeps .github/ out of the image and Pulsefit never runs them"
+    review: 2027-03-01
+  - id: gha-curl-pipe-shell
+    system: semgrep-juiceshop
+    package: ".github/*"
+    accept: true
+    reason: "Upstream Juice Shop's CI workflows; .dockerignore keeps .github/ out of the image and Pulsefit never runs them"
+    review: 2027-03-01
+  - id: npm-missing-minimum-release-age
+    system: semgrep-juiceshop
+    accept: true
+    reason: "npm settings for building Juice Shop; Pulsefit deploys the prebuilt image and .dockerignore keeps .npmrc out of it"
+    review: 2027-03-01
+  - id: aws-subnet-has-public-ip-address
+    system: semgrep-juiceshop
+    accept: true
+    reason: "Terraform that Pulsefit never applies (terraform/, infrastructure/) or text shown in a coding challenge (data/static/codefixes); the public /infrastructure listing is fixed by express-check-directory-listing"
+    review: 2027-03-01
+  - id: insecure-load-balancer-tls-version
+    system: semgrep-juiceshop
+    accept: true
+    reason: "Terraform that Pulsefit never applies (terraform/, infrastructure/) or text shown in a coding challenge (data/static/codefixes); the public /infrastructure listing is fixed by express-check-directory-listing"
+    review: 2027-03-01
+  - id: express-sequelize-injection
+    system: semgrep-juiceshop
+    package: "data/static/codefixes/*"
+    accept: true
+    reason: "False positive: routes/vulnCodeFixes.ts reads these files as text for the coding challenges and never runs them; the real matches in routes/login.ts and routes/search.ts stay on the list"
+    review: 2027-03-01
+
+  # --- Trivy: disputed or build-time only ---------------------------------------
+
+  - id: CVE-2010-4756
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Long-disputed glibc report; glibc does not treat it as a vulnerability and Debian has left it unfixed for over a decade"
+    review: 2027-03-01
+  - id: CVE-2018-20796
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Disputed glibc regex report; glibc does not treat it as a vulnerability and Debian has left it unfixed since 2019"
+    review: 2027-03-01
+  - id: CVE-2019-1010022
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Disputed glibc report; glibc does not treat it as a vulnerability and Debian has left it unfixed since 2019"
+    review: 2027-03-01
+  - id: CVE-2019-1010023
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Disputed glibc report; glibc does not treat it as a vulnerability and Debian has left it unfixed since 2019"
+    review: 2027-03-01
+  - id: CVE-2019-1010024
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Disputed glibc report; glibc does not treat it as a vulnerability and Debian has left it unfixed since 2019"
+    review: 2027-03-01
+  - id: CVE-2019-1010025
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Disputed glibc report; glibc does not treat it as a vulnerability and Debian has left it unfixed since 2019"
+    review: 2027-03-01
+  - id: CVE-2019-9192
+    system: bkimminich/juice-shop
+    package: libc6
+    accept: true
+    reason: "Disputed glibc regex report; glibc does not treat it as a vulnerability and Debian has left it unfixed since 2019"
+    review: 2027-03-01
+  - id: "CVE-*"
+    system: bkimminich/juice-shop
+    package: tar
+    reachable: false
+    reason: "Only sqlite3's build step uses tar (deps/extract.js unpacks SQLite's source); the running app never calls it"
+    review: 2027-03-01
+
+  # --- ZAP --------------------------------------------------------------------
+
+  - id: ZAP-10098
+    system: http://localhost:3000
+    accept: true
+    reason: "Access-Control-Allow-Origin: * was only seen on public static files (JS chunks, favicon, robots.txt); browsers send no cookies with it and the API uses bearer tokens, so no private data is readable cross-site"
+    review: 2027-03-01
+
+# Findings that one change resolves although the scanner cannot tell.
+# Each group needs:
+#   name      what the fix is (or "fix: base-image" to join the base image upgrade)
+#   packages  package names, or ids (CVE, ZAP-<id>, Semgrep rule), in the group
+#   reason    why one change fixes them all
+# Optional:
+#   system    the image name or site URL it applies to (default: every system)
+
+same_fix:
+  - system: pulsefit-api:old
+    fix: base-image
+    packages: [pip, setuptools, wheel]
+    reason: "Installed by the python:3.8-slim-buster base image, not requirements.txt; a current Python base image replaces them"
+  - system: pulsefit-api:old
+    name: Upgrade Flask stack
+    packages: [Flask, Werkzeug, Jinja2]
+    reason: "Flask pins compatible Werkzeug and Jinja2 versions, so they are upgraded together in requirements.txt"
+  - system: pulsefit-api:old
+    name: Upgrade requests stack
+    packages: [requests, urllib3, idna]
+    reason: "urllib3 and idna come in through requests 2.19, which caps their versions; upgrading requests lifts the caps"
+  - system: bkimminich/juice-shop
+    name: Replace old JWT libraries
+    packages: [express-jwt, jsonwebtoken, jws, base64url, moment]
+    reason: "express-jwt 0.1.3 -> jsonwebtoken 0.1.0 -> jws 0.2 -> base64url, plus moment 2.0.0 inside express-jwt; current express-jwt and jsonwebtoken remove the whole chain"
+  - system: bkimminich/juice-shop
+    name: Upgrade sanitize-html
+    packages: [sanitize-html, lodash]
+    reason: "The vulnerable lodash 2.4.2 is the copy bundled inside sanitize-html's own node_modules"
+  - system: http://localhost:3000
+    name: "Set security headers (server.ts helmet setup)"
+    ids: [ZAP-10038, ZAP-90004, ZAP-10063]
+    reason: "CSP, COEP/COOP and the deprecated Feature-Policy header are all set in one helmet/featurePolicy block in server.ts"
+
+# Exception records with a workaround (see exceptions/). Uncomment an entry once its
+# workaround is deployed and the risk owner has signed the record.
+#
+#  - id: GHSA-5mrr-rgp6-x4gr
+#    system: bkimminich/juice-shop
+#    package: marsdb
+#    accept: true
+#    accepted_by: "Member app system owner"
+#    reason: "No fix exists; $where queries removed from routes (EXC-2026-001)"
+#    review: 2027-01-01
+#  - id: CVE-2021-32822
+#    system: bkimminich/juice-shop
+#    package: hbs
+#    accept: true
+#    accepted_by: "Member app system owner"
+#    reason: "No fix exists; request data no longer passed to res.render (EXC-2026-002)"
+#    review: 2027-03-01

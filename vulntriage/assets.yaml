@@ -3,7 +3,11 @@
 #           unreachable  installed but not reachable (no open port, code never loaded)
 # data:     high         health, payment or personal data
 #           normal       anything else
-# owners:   who fixes findings in each layer (os-pkgs = OS packages, lang-pkgs = app libraries)
+# owners:   who fixes findings in each layer (os-pkgs = OS packages, lang-pkgs = app libraries,
+#           web = ZAP findings, code = Semgrep findings)
+#
+# Semgrep reports do not name the code they scanned, so a Semgrep report is
+# looked up by its file name without .json (semgrep-juiceshop.json -> semgrep-juiceshop).
 
 assets:
   pulsefit-api:old:
@@ -29,6 +33,13 @@ assets:
     data: high
     owners:
       web: app team
+
+  semgrep-juiceshop:
+    name: Member app
+    exposure: internet
+    data: high
+    owners:
+      code: app team
 
   pulsefit-api:new:
     name: API server

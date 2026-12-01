@@ -1,0 +1,39 @@
+# Remediation ledger: when each finding was opened, its state, and (if resolved)
+# when it was closed. vulntriage --status uses this to run deadlines from the
+# open date, flag overdue items, and compute mean time to remediate (MTTR).
+#
+#   state: open | resolved | accepted
+#   opened / resolved: ISO dates
+# id/system/package match the finding the same way overrides do (wildcards ok).
+
+status:
+  # --- resolved (feed MTTR) ---
+  - id: CVE-2023-50387        # API base image upgrade (CF-01)
+    system: pulsefit-api:old
+    opened: 2026-11-20
+    resolved: 2026-12-01
+    state: resolved
+  - id: CVE-2019-14322        # Flask/Werkzeug stack (CF-02)
+    system: pulsefit-api:old
+    opened: 2026-11-20
+    resolved: 2026-12-01
+    state: resolved
+  - id: CVE-2018-18074        # requests stack (CF-03)
+    system: pulsefit-api:old
+    opened: 2026-11-20
+    resolved: 2026-12-01
+    state: resolved
+  - id: hardcoded-jwt-secret  # Semgrep finding fixed with the JWT key move (CF-04)
+    opened: 2026-11-25
+    resolved: 2026-12-01
+    state: resolved
+
+  # --- open, already past deadline (feed overdue) ---
+  - id: CVE-2021-23337        # lodash in sanitize-html (Juice Shop), P1
+    system: bkimminich/juice-shop
+    opened: 2026-10-01
+    state: open
+  - id: ZAP-10038             # CSP header not set, P2
+    system: http://localhost:3000
+    opened: 2026-10-15
+    state: open

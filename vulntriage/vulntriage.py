@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""vulntriage: turn Trivy and ZAP findings into a ranked list of fixes.
+"""vulntriage: turn Trivy, ZAP and Semgrep findings into a ranked list of fixes.
 
-Reads Trivy and OWASP ZAP JSON reports, adds EPSS exploit-likelihood scores and
+Reads Trivy, OWASP ZAP and Semgrep JSON reports, adds EPSS exploit-likelihood scores and
 the CISA Known Exploited Vulnerabilities (KEV) flag, applies overrides (findings
 marked not reachable or risk-accepted), and scores every finding against the
 triage policy. Findings that one fix resolves are then grouped and counted once:
@@ -10,6 +10,7 @@ triage policy. Findings that one fix resolves are then grouped and counted once:
   - OS packages from the same source package      -> "upgrade <source package>"
   - one library (npm, PyPI...) in one system      -> "upgrade <library>"
   - one ZAP alert type on one site                -> one config or code change
+  - one Semgrep rule in one codebase               -> one code change, in every place it matched
 
 A fix takes the most urgent priority of the findings it resolves.
 
@@ -32,6 +33,7 @@ Usage:
 
 import argparse
 import csv
+import fnmatch
 import functools
 import json
 import re
@@ -88,6 +90,10 @@ def load_overrides(path, today):
         if not o.get("reason"):
             print(f"warning: override for {o['id']} has no reason; ignored", file=sys.stderr)
             continue
+        if any(c in str(o["id"]) for c in "*?[") and not o.get("package"):
+            print(f"warning: override {o['id']} uses a wildcard id without a package, which would "
+                  "match every finding; ignored", file=sys.stderr)
+            continue
         review = o.get("review")
         if review and date.fromisoformat(str(review)) < today:
             print(f"warning: override for {o['id']} passed its review date ({review}); ignored",
@@ -95,6 +101,26 @@ def load_overrides(path, today):
             continue
         active.append(o)
     return active
+
+
+def load_same_fix(path):
+    """Groups of findings that one change resolves although the scanner cannot
+    tell, e.g. a library and the old copy of lodash bundled inside it. Each
+    group needs a name (or fix: base-image) and a reason."""
+    if not path:
+        return []
+    groups = []
+    for g in read_data_file(path).get("same_fix") or []:
+        label = g.get("name") or g.get("fix") or g.get("packages") or g.get("ids")
+        if not (g.get("packages") or g.get("ids")):
+            print(f"warning: same_fix group {label} lists no packages or ids; ignored", file=sys.stderr)
+        elif not g.get("reason"):
+            print(f"warning: same_fix group {label} has no reason; ignored", file=sys.stderr)
+        elif not g.get("name") and g.get("fix") != "base-image":
+            print(f"warning: same_fix group {label} needs a name; ignored", file=sys.stderr)
+        else:
+            groups.append(g)
+    return groups
 
 
 # --------------------------------------------------------------- reports
@@ -106,10 +132,12 @@ def load_findings(report_paths, include_info=False):
         report = json.loads(Path(path).read_text())
         if "site" in report:
             new = parse_zap(report, include_info)
+        elif "results" in report and "paths" in report:
+            new = parse_semgrep(report, Path(path).stem, include_info)
         elif "Results" in report or "ArtifactName" in report:
             new = parse_trivy(report, Path(path).stem)
         else:
-            print(f"warning: {path} is neither a Trivy nor a ZAP JSON report; skipped", file=sys.stderr)
+            print(f"warning: {path} is not a Trivy, ZAP or Semgrep JSON report; skipped", file=sys.stderr)
             continue
         for f in new:
             key = (f["artifact"], f["id"], f["package"], f["installed"])
@@ -127,6 +155,9 @@ def parse_trivy(report, fallback_name):
     out = []
     for result in report.get("Results", []):
         layer = result.get("Class", "")  # os-pkgs or lang-pkgs
+        # Trivy records each package's Debian source name in the Packages list,
+        # not on the vulnerability, so build a lookup from that list
+        src_of = {p["Name"]: p["SrcName"] for p in result.get("Packages") or [] if p.get("SrcName")}
         for v in result.get("Vulnerabilities") or []:
             out.append({
                 "scanner": "trivy",
@@ -134,7 +165,7 @@ def parse_trivy(report, fallback_name):
                 "layer": layer,
                 "id": v["VulnerabilityID"],
                 "package": v["PkgName"],
-                "source": v.get("SrcName") or v["PkgName"],  # Debian source package
+                "source": v.get("SrcName") or src_of.get(v["PkgName"]) or v["PkgName"],  # Debian source package
                 "installed": v.get("InstalledVersion", ""),
                 "fixed": v.get("FixedVersion", "") or NO_FIX,
                 "severity": v.get("Severity", "UNKNOWN").upper(),
@@ -195,6 +226,47 @@ def parse_zap(report, include_info):
     return out
 
 
+# Older Semgrep rules use ERROR/WARNING/INFO, newer ones CRITICAL/HIGH/MEDIUM/LOW.
+SEMGREP_SEVERITY = {"ERROR": "HIGH", "WARNING": "MEDIUM", "INFO": "INFO",
+                    "CRITICAL": "CRITICAL", "HIGH": "HIGH", "MEDIUM": "MEDIUM", "LOW": "LOW"}
+
+
+def parse_semgrep(report, artifact, include_info):
+    """Semgrep findings are spots in source code, with no CVE, so no CVSS, EPSS
+    or KEV; priority comes from the rule's severity and the system's importance.
+    The report does not name the system scanned, so the report's file name
+    (without .json) is used as the system name to look up in the assets file."""
+    out = []
+    for r in report.get("results", []):
+        extra = r.get("extra") or {}
+        meta = extra.get("metadata") or {}
+        severity = SEMGREP_SEVERITY.get(str(extra.get("severity", "")).upper(), "UNKNOWN")
+        if severity == "INFO" and not include_info:
+            continue
+        rule = r["check_id"].rsplit(".", 1)[-1]  # last part of the rule id is its name
+        cwe = [c.split(":")[0].strip().upper() for c in meta.get("cwe") or []]
+        # Rules list OWASP categories for several years; keep the 2025 one if any.
+        owasp = next((o.replace(" - ", " ") for o in meta.get("owasp") or [] if ":2025" in o), "")
+        out.append({
+            "scanner": "semgrep",
+            "artifact": artifact,
+            "layer": "code",
+            "id": rule,
+            "package": r["path"],
+            "source": r["check_id"],
+            "installed": f"line {r['start']['line']}",
+            "fixed": "code",
+            "severity": "LOW" if severity == "INFO" else severity,
+            "cvss": None,
+            "cwe": cwe,
+            "owasp": owasp,
+            "os": "",
+            "os_eol": False,
+            "title": (extra.get("message") or rule).strip().split("\n")[0],
+        })
+    return out
+
+
 # ------------------------------------------------------------ enrichment
 
 def fetch_cached(url, cache_name, offline):
@@ -243,11 +315,13 @@ def load_epss(cve_ids, offline):
 
 def matching_override(f, overrides):
     for o in overrides:
-        if o["id"] != f["id"]:
+        if not fnmatch.fnmatchcase(f["id"], str(o["id"])):
             continue
         if o.get("system") and o["system"] != f["artifact"]:
             continue
-        if o.get("package") and o["package"] not in (f["package"], f["source"]):
+        # package may be a wildcard pattern, e.g. ".github/*" for every Semgrep match in that folder
+        if o.get("package") and not any(fnmatch.fnmatchcase(x, o["package"])
+                                         for x in (f["package"], f["source"])):
             continue
         return o
     return None
@@ -369,11 +443,28 @@ def highest_fixed_version(values):
     return max(versions, key=functools.cmp_to_key(version_cmp)).rstrip(".-")
 
 
-def fix_key_and_action(f):
+def same_fix_group(f, same_fix):
+    for g in same_fix:
+        if g.get("system") and g["system"] != f["artifact"]:
+            continue
+        if f["package"] in (g.get("packages") or []) or f["id"] in (g.get("ids") or []):
+            return g
+    return None
+
+
+def fix_key_and_action(f, same_fix=()):
     """Which single fix resolves this finding, and how to describe it."""
+    g = same_fix_group(f, same_fix)
+    f["same_fix"] = g
+    if g and g.get("fix") == "base-image":
+        return (f["artifact"], "base-image"), f"Upgrade base image ({f['os']})"
+    if g:
+        return (f["artifact"], "same", g["name"]), g["name"]
     has_fix = f["fixed"] != NO_FIX
     if f["scanner"] == "zap":
         return (f["artifact"], "zap", f["id"]), f"Fix: {f['package']}"
+    if f["scanner"] == "semgrep":
+        return (f["artifact"], "semgrep", f["id"]), f"Fix code: {f['id']}"
     if f["os_eol"]:
         return ((f["artifact"], "base-image"),
                 f"Upgrade base image ({f['os']} is end of life)")
@@ -386,28 +477,105 @@ def fix_key_and_action(f):
     return (f["artifact"], "lib-nofix", f["package"]), f"No fix yet: {f['package']}"
 
 
-def group_fixes(findings, today):
+def load_status(path):
+    """Optional remediation ledger: when a finding was opened, its state
+    (open|resolved|accepted) and, if resolved, when. Lets deadlines run from the
+    open date (so overdue is real) and lets mean-time-to-remediate be computed.
+    Each entry needs id and opened; system/package narrow the match."""
+    if not path:
+        return []
+    out = []
+    for s in read_data_file(path).get("status") or []:
+        if not s.get("id") or not s.get("opened"):
+            print(f"warning: status entry needs id and opened; ignored: {s}", file=sys.stderr)
+            continue
+        out.append(s)
+    return out
+
+
+def status_for(f, status):
+    """The ledger entry for a finding, matched by id then optional system/package."""
+    for s in status:
+        if not fnmatch.fnmatchcase(f["id"], str(s["id"])):
+            continue
+        if s.get("system") and s["system"] != f["artifact"]:
+            continue
+        if s.get("package") and s["package"] not in (f["package"], f["source"]):
+            continue
+        return s
+    return None
+
+
+def mean_time_to_remediate(status):
+    """Mean days between opened and resolved over every resolved ledger entry.
+    Returns (mean_days, count) or (None, 0)."""
+    spans = []
+    for s in status:
+        if str(s.get("state")) == "resolved" and s.get("opened") and s.get("resolved"):
+            try:
+                spans.append((date.fromisoformat(str(s["resolved"]))
+                              - date.fromisoformat(str(s["opened"]))).days)
+            except ValueError:
+                continue
+    if not spans:
+        return None, 0
+    return sum(spans) / len(spans), len(spans)
+
+
+def group_fixes(findings, today, same_fix=(), status=()):
     groups = {}
     for f in findings:
-        key, action = fix_key_and_action(f)
+        key, action = fix_key_and_action(f, same_fix)
         g = groups.setdefault(key, {"action": action, "findings": [], "system": f["system"],
-                                    "owner": f["owner"], "artifact": f["artifact"]})
+                                    "owner": f["owner"], "artifact": f["artifact"], "kind": key[1]})
+        if f["os_eol"]:  # the most informative wording for a base-image fix
+            g["action"] = action
         g["findings"].append(f)
-        f["fix_action"] = action
 
     fixes = []
     for g in groups.values():
         fs = g["findings"]
-        target = highest_fixed_version(x["fixed"] for x in fs if x["fixed"] not in (NO_FIX, "config/code"))
-        if target and not g["action"].startswith(("Upgrade base image", "Fix:")):
-            g["action"] += f" to {target} or later"
+        upgradable = [x for x in fs if x["fixed"] not in (NO_FIX, "config/code", "code")]
+        if g["kind"] == "same":
+            # one target per package, e.g. "Flask 3.1.3, Werkzeug 3.1.9"
+            targets = []
+            for pkg in dict.fromkeys(x["package"] for x in upgradable):
+                v = highest_fixed_version(x["fixed"] for x in upgradable if x["package"] == pkg)
+                if v:
+                    targets.append(f"{pkg} {v}")
+            if targets:
+                g["action"] += f" ({', '.join(targets)})"
+        else:
+            target = highest_fixed_version(x["fixed"] for x in upgradable)
+            if target and not g["action"].startswith(("Upgrade base image", "Fix")):
+                g["action"] += f" to {target} or later"
+        if g["action"].startswith("Fix code:"):
+            g["action"] += f" ({len(fs)} place{'s' if len(fs) > 1 else ''})"
+        for x in fs:
+            x["fix_action"] = g["action"]
         g["priority"] = min(x["priority"] for x in fs)
         g["kev"] = any(x["kev"] for x in fs)
         g["epss"] = max((x["epss"] or 0 for x in fs), default=0)
         g["cvss"] = max((x["cvss"] or 0 for x in fs), default=0)
         g["cves"] = sorted({x["id"] for x in fs})
         g["packages"] = sorted({x["package"] for x in fs})
-        g["due"] = (today + timedelta(days=DEADLINE_DAYS[g["priority"]])).isoformat()
+        # Deadline runs from when the work was opened (status ledger) if known,
+        # otherwise from today. Overdue = still open and past the deadline.
+        entries = [status_for(x, status) for x in fs]
+        entries = [e for e in entries if e]
+        opened_dates = []
+        for e in entries:
+            try:
+                opened_dates.append(date.fromisoformat(str(e["opened"])))
+            except ValueError:
+                pass
+        start = min(opened_dates) if opened_dates else today
+        due_date = start + timedelta(days=DEADLINE_DAYS[g["priority"]])
+        g["opened"] = start.isoformat() if opened_dates else ""
+        g["due"] = due_date.isoformat()
+        g["state"] = ("resolved" if entries and all(str(e.get("state")) == "resolved" for e in entries)
+                      else "open")
+        g["overdue"] = g["state"] == "open" and due_date < today
         g["owasp"] = sorted({x["owasp"].split(":")[0] for x in fs if x["owasp"]})
         g["worst"] = sorted(fs, key=finding_sort_key)[0]
         for x in fs:
@@ -427,21 +595,46 @@ def finding_sort_key(f):
 
 # ---------------------------------------------------------------- output
 
-def print_fixes(fixes, findings, accepted, top):
+def print_fixes(fixes, findings, accepted, top, status=()):
     rows = fixes[:top] if top else fixes
     header = (f"{'#':>3}  {'Pri':3}  {'Fix':58} {'CVEs':>4} {'Worst':16} {'EPSS':>5} {'KEV':3}  "
-              f"{'System':12} {'Owner':12} Due")
+              f"{'System':12} {'Owner':12} {'Due':10} Flag")
     print(header)
     print("-" * len(header))
     for g in rows:
         epss = f"{g['epss']:.2f}" if g["epss"] else "-"
+        flag = "OVERDUE" if g.get("overdue") else ("done" if g.get("state") == "resolved" else "")
         print(f"{g['num']:>3}  P{g['priority']}   {g['action'][:58]:58} {len(g['cves']):>4} "
               f"{g['worst']['id'][:16]:16} {epss:>5} {'yes' if g['kev'] else 'no':3}  "
-              f"{g['system'][:12]:12} {g['owner'][:12]:12} {g['due']}")
+              f"{g['system'][:12]:12} {g['owner'][:12]:12} {g['due']:10} {flag}")
     counts = {p: sum(1 for g in fixes if g["priority"] == p) for p in (1, 2, 3, 4)}
     unique = len({(f["artifact"], f["id"]) for f in findings})
     print(f"\n{len(findings)} findings ({unique} unique per system) resolved by {len(fixes)} fixes: "
           + ", ".join(f"P{p} {n}" for p, n in counts.items()))
+
+    # Open findings by severity (a finding is open unless its fix is resolved).
+    open_by_pri = {p: 0 for p in (1, 2, 3, 4)}
+    for g in fixes:
+        if g.get("state") != "resolved":
+            for f in g["findings"]:
+                open_by_pri[f["priority"]] += 1
+    print("Open findings by severity: "
+          + ", ".join(f"P{p} {open_by_pri[p]}" for p in (1, 2, 3, 4))
+          + f" (total {sum(open_by_pri.values())})")
+
+    overdue = [g for g in fixes if g.get("overdue")]
+    if status:
+        print(f"Overdue fixes (past deadline, still open): {len(overdue)}"
+              + ("" if not overdue else " -> " + ", ".join(f"#{g['num']} {g['action'][:28]} (due {g['due']})"
+                                                            for g in overdue)))
+        mean_days, n = mean_time_to_remediate(status)
+        if n:
+            print(f"Mean time to remediate: {mean_days:.1f} days over {n} resolved finding(s)")
+        else:
+            print("Mean time to remediate: no resolved findings with open+resolved dates in the ledger")
+    else:
+        print("(no --status ledger given; deadlines run from today, and overdue / MTTR are unavailable)")
+
     unreachable = sum(1 for f in findings if f["override"] and f["override"].get("reachable") is False)
     if unreachable or accepted:
         print(f"Overrides: {unreachable} marked not reachable (priority lowered), "
@@ -480,6 +673,8 @@ def explain(findings, accepted, wanted):
         else:
             print(f"  = P{f['priority']}, owner {f['owner']}")
             print(f"  Resolved by fix #{f['fix_num']} (P{f['fix_priority']}): {f['fix_action']}")
+            if f.get("same_fix"):
+                print(f"  Grouped by same_fix: {f['same_fix']['reason']}")
         print()
 
 
@@ -505,9 +700,10 @@ def write_csv(fixes, accepted, path):
 # ------------------------------------------------------------------ main
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Turn Trivy and ZAP findings into a ranked list of fixes.")
+    p = argparse.ArgumentParser(description="Turn Trivy, ZAP and Semgrep findings into a ranked list of fixes.")
     p.add_argument("reports", nargs="+",
-                   help="Trivy JSON (trivy image --format json) and ZAP JSON (zap-baseline.py -J) reports")
+                   help="Trivy JSON (trivy image --format json), ZAP JSON (zap-baseline.py -J) "
+                        "and Semgrep JSON (semgrep scan --json) reports")
     p.add_argument("--assets", required=True, help="assets file (YAML or JSON)")
     p.add_argument("--overrides", help="findings marked not reachable or risk-accepted (YAML or JSON)")
     p.add_argument("--owasp-map", help="CWE to OWASP Top 10 map (YAML or JSON)")
@@ -515,9 +711,11 @@ def main(argv=None):
     p.add_argument("--by-finding", action="store_true", help="list individual findings instead of fixes")
     p.add_argument("--csv", help="write every finding with its fix number to this CSV file")
     p.add_argument("--explain", metavar="ID", help="show how a finding got its priority and which fix resolves it")
-    p.add_argument("--include-info", action="store_true", help="keep ZAP informational alerts")
+    p.add_argument("--include-info", action="store_true", help="keep ZAP informational alerts and Semgrep INFO findings")
     p.add_argument("--offline", action="store_true", help="use cached EPSS/KEV data only")
     p.add_argument("--kev-file", help="use a downloaded KEV JSON file instead of fetching it")
+    p.add_argument("--status", help="remediation ledger (YAML/JSON): opened date, state and "
+                                     "resolved date per finding, for deadlines, overdue flags and MTTR")
     args = p.parse_args(argv)
 
     today = date.today()
@@ -531,14 +729,15 @@ def main(argv=None):
     kev = load_kev(args.offline, args.kev_file)
     epss = load_epss([f["id"] for f in findings], args.offline)
     active, accepted = score_findings(findings, assets, kev, epss, overrides, load_owasp_map(args.owasp_map))
-    fixes = group_fixes(active, today)
+    status = load_status(args.status)
+    fixes = group_fixes(active, today, load_same_fix(args.overrides), status)
 
     if args.explain:
         explain(active, accepted, args.explain)
     elif args.by_finding:
         print_findings(active, args.top)
     else:
-        print_fixes(fixes, active, accepted, args.top)
+        print_fixes(fixes, active, accepted, args.top, status)
     if args.csv:
         write_csv(fixes, accepted, args.csv)
         print(f"Full list written to {args.csv}")
